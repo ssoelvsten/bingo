@@ -1,10 +1,15 @@
 import random
 
-def __gen_card(history, yrotsih, rows, cols, min_turns, max_turns):
+def __gen_card(history, yrotsih, rows, cols, min_turns = None, max_turns = None):
     '''
     Generate a card of size `rows*cols` with entries from `history` together
     with at what time rows are going to be filled.
     '''
+    if min_turns is None:
+        min_turns = 0
+    if max_turns is None:
+        max_turns = len(history)
+
     while True:
         entries = [x for x in history]
         random.shuffle(entries)
@@ -35,7 +40,7 @@ def gen_cards(history, n, rows, cols, min_turns, max_turns):
     winners = [(t, 0) for t in timings]
 
     while True:
-        card, timings = __gen_card(history, yrotsih, rows, cols, min_turns, max_turns)
+        card, timings = __gen_card(history, yrotsih, rows, cols, min_turns)
 
         shadowings = sum([timings[i] < winners[i][0] for i in range(rows)])
         if shadowings > 1:
