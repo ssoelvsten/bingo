@@ -11,7 +11,7 @@ def __gen_card(history, yrotsih, rows, cols, min_turns = None, max_turns = None)
         max_turns = len(history)
 
     while True:
-        entries = [x for x in history]
+        entries = [x for x in history[0:max_turns+1]]
         random.shuffle(entries)
         card = [entries[r*cols:r*cols+cols] for r in range(rows)]
 
