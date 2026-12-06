@@ -25,7 +25,10 @@ def __gen_card(history, yrotsih, rows, cols, min_turns = None, max_turns = None)
 
         return (card, timings)
 
-def gen_cards(history, n, rows, cols, min_turns, max_turns):
+def __print_card(i, card, timings):
+    print("  Card {0}: bingo @{1} & super bingo @{2}".format(i+1, timings[0]+1, timings[-1]+1))
+
+def gen_cards(history, n, rows, cols, winner_turns = [], verbose = True):
     '''
     Generate `n` cards such that only one player wins each individual number of
     rows and never the same player wins twice; no card wins any rows prior to
@@ -35,23 +38,49 @@ def gen_cards(history, n, rows, cols, min_turns, max_turns):
     for i in range(len(history)):
         yrotsih[history[i]] = i
 
-    card, timings = __gen_card(history, yrotsih, rows, cols, min_turns, max_turns)
-    cards = [card]
-    winners = [(t, 0) for t in timings]
+    if len(winner_turns) == 0:
+        winner_turns.append(len(history)-1)
+
+    cards = []
+
+    winner_turns.sort()
+    min_turns = 0 if len(winner_turns) == 1 else winner_turns[-2]
+    max_turns = winner_turns[-1]
+
+    if verbose:
+        print("Generating Cards")
+
+    for i in range(len(winner_turns)-1):
+        while True:
+            card, timings = __gen_card(history, yrotsih, rows, cols, winner_turns[i])
+
+            if timings[-1] < max_turns:
+                continue
+            if timings[0] != winner_turns[i]:
+                continue
+
+            if verbose:
+                __print_card(i, card, timings)
+            cards.append(card)
+            break
+
+    while True:
+        card, timings = __gen_card(history, yrotsih, rows, cols, min_turns+1, max_turns)
+        if verbose:
+            __print_card(len(winner_turns)-1, card, timings)
+        cards.append(card)
+        break
 
     while len(cards) < n:
-        card, timings = __gen_card(history, yrotsih, rows, cols, min_turns)
+        card, timings = __gen_card(history, yrotsih, rows, cols, min_turns+1)
 
-        shadowings = sum([timings[i] < winners[i][0] for i in range(rows)])
-        if shadowings > 1:
+        if timings[-1] <= max_turns:
             continue
 
-        new_winners = [(timings[i], len(cards)) if timings[i] < winners[i][0] else winners[i] for i in range(rows)]
-
-        if shadowings == 0 and len(set([i for (_, i) in winners])) is not len(winners):
-            continue
-
-        winners = new_winners
+        if verbose:
+            __print_card(len(cards), card, timings)
         cards.append(card)
 
-    return cards, winners
+    if verbose:
+        print("")
+    return cards

@@ -24,26 +24,27 @@ parser.add_argument('--columns', metavar='n', type=int, default=5,
                     help='number of columns')
 parser.add_argument('--theme', type=str, default=None,
                     help='theme [XMas] to apply to visual outputs')
-parser.add_argument('--min', metavar='n', type=int, default=0,
-                    help='minimum number of turns to win first row')
-parser.add_argument('--max', metavar='n', type=int, default=sys.maxsize,
-                    help='maximum number of turns to win all rows')
+parser.add_argument('--winnerturns', metavar='t', type=str, default="",
+                    help='space separated list of turns for the winners; the last is the super bingo')
+parser.add_argument('--verbose', action="store_true",
+                    help='verbose output of each cards bingo and super bingo')
 
 args = parser.parse_args()
 
 with open(args.history, 'r') as file:
     history = [x for x in file.read().split('\n') if len(x) > 0]
 
+winner_turns = [int(x)-1 for x in args.winnerturns.split(' ')]
+if len(winner_turns) == 0:
+    winner_turns = [len(history)-1]
+
 ################################################################################
 # Generate bingo cards
 ################################################################################
-cards, winners = gen_cards(history, args.count, args.rows, args.columns, args.min, args.max)
+cards = gen_cards(history, args.count, args.rows, args.columns, winner_turns, args.verbose)
 
-print("Generated {0} cards".format(len(cards)))
-
-print("\nWinners:")
-for (t,i) in winners:
-    print("  {0:4d} @ t = {1}".format(i,t))
+if args.verbose:
+    print("Generated {0} cards".format(len(cards)))
 
 ################################################################################
 # Write cards to file(s)
