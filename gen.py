@@ -39,20 +39,19 @@ def gen_cards(history, n, rows, cols, min_turns, max_turns):
     cards = [card]
     winners = [(t, 0) for t in timings]
 
-    while True:
+    while len(cards) < n:
         card, timings = __gen_card(history, yrotsih, rows, cols, min_turns)
 
         shadowings = sum([timings[i] < winners[i][0] for i in range(rows)])
         if shadowings > 1:
             continue
 
-        winners = [(timings[i], len(cards)) if timings[i] < winners[i][0] else winners[i] for i in range(rows)]
-        cards.append(card)
+        new_winners = [(timings[i], len(cards)) if timings[i] < winners[i][0] else winners[i] for i in range(rows)]
 
-        if len(cards) < n:
+        if shadowings == 0 and len(set([i for (_, i) in winners])) is not len(winners):
             continue
-        if len(set([i for (_, i) in winners])) is not len(winners):
-            continue
-        break
+
+        winners = new_winners
+        cards.append(card)
 
     return cards, winners
