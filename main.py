@@ -60,16 +60,22 @@ if args.verbose:
 ################################################################################
 # Write cards to file(s)
 ################################################################################
+mangled_indices = [i+1 for i in range(args.count)]
+random.shuffle(mangled_indices)
+
 Path("./out").mkdir(parents=True, exist_ok=True)
 
 for i in range(len(cards)):
-    with open('./out/{0}.txt'.format(i+1), 'w') as file:
-        for xs in cards[i]:
+    card = cards[i]
+    i_mangle = mangled_indices[i]
+
+    with open('./out/{0}.txt'.format(i_mangle), 'w') as file:
+        for xs in card:
             file.writelines("\n".join(xs))
             file.write("\n")
 
-    with open('./out/{0}.html'.format(i+1), 'w') as file:
-        file.write(card_to_html(cards[i]))
+    with open('./out/{0}.html'.format(i_mangle), 'w') as file:
+        file.write(card_to_html(card))
 
 with open('./out.html', 'w') as file:
-    file.write(cards_to_html(cards, args.theme))
+    file.write(cards_to_html(cards, args.theme, mangled_indices))

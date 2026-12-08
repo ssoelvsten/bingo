@@ -108,13 +108,16 @@ def card_to_html(card, n = None, style = None):
     '''
     return __preamble(len(card[0]), style) + __card_to_html(card, n, style) + __postamble()
 
-def cards_to_html(cards, style = None):
+def cards_to_html(cards, style = None, mangled_indices = None):
     '''
     Create the HTML for a collection of Bingo cards.
     '''
+    if mangled_indices is None:
+        mangled_indices = [i+1 for i in range(len(cards))]
+
     html = __preamble(len(cards[0][0]), style)
     for i in range(len(cards)):
-        html += __card_to_html(cards[i], i+1, style)
+        html += __card_to_html(cards[i], mangled_indices[i], style)
         html += '<div class="break"></div>'
 
     html += __postamble()
