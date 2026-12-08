@@ -18,9 +18,9 @@ parser.add_argument('history', metavar='path', type=str,
                     help='file name to use as the draw history')
 parser.add_argument('count', metavar='n', type=int,
                     help='number of cards to generate')
-parser.add_argument('--rows', metavar='n', type=int, default=3,
+parser.add_argument('--rows', metavar='n', type=int, default=None,
                     help='number of rows')
-parser.add_argument('--columns', metavar='n', type=int, default=5,
+parser.add_argument('--cols', metavar='n', type=int, default=None,
                     help='number of columns')
 parser.add_argument('--theme', type=str, default=None,
                     help='theme [XMas] to apply to visual outputs')
@@ -38,10 +38,21 @@ winner_turns = [int(x)-1 for x in args.winnerturns.split(' ')]
 if len(winner_turns) == 0:
     winner_turns = [len(history)-1]
 
+rows = args.rows
+cols = args.cols
+if rows is None:
+    rows = cols
+if cols is None:
+    cols = rows
+
+if rows is None:
+    rows = 4
+    cols = 4
+
 ################################################################################
 # Generate bingo cards
 ################################################################################
-cards = gen_cards(history, args.count, args.rows, args.columns, winner_turns, args.verbose)
+cards = gen_cards(history, args.count, rows, cols, winner_turns, args.verbose)
 
 if args.verbose:
     print("Generated {0} cards".format(len(cards)))
